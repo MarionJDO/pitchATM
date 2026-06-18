@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pitch ATM — Movember</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Overpass:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button{font-family:inherit;cursor:pointer;background:none;border:none}
+
+:root{
+  --black:#0d0d0d;
+  --white:#ffffff;
+  --mo:#C4972A;
+  --mo-light:rgba(196,151,42,0.12);
+  --mo-glow:rgba(196,151,42,0.5);
+  --muted:rgba(255,255,255,0.42);
+  --paper:#f0e8d2;
+  --paper2:#e6dbc0;
+  --ink:#1a1712;
+  --anton:'Anton',sans-serif;
+  --lora:'Lora',serif;
+  --over:'Overpass',sans-serif;
+}
+
+html,body{min-height:100vh}
+body{
+  background-color:#111110;
+  color:var(--white);
+  font-family:var(--over);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:36px 16px 80px;
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 90% 70% at 15% 25%, rgba(255,255,255,0.028) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 90% at 85% 75%, rgba(255,255,255,0.022) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.3) 0%, transparent 100%);
+}
+body > *{position:relative;z-index:1}
+
+/* Inline SVG filter for background grain — rendered as page element so it's accessible to CSS filter:url() */
+.page-filters{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+
+/* ── HEADER ── */
+.hdr{text-align:center;margin-bottom:24px}
+.hdr-eye{
+  font-family:var(--over);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px
+}
+.hdr-title{
+  font-family:var(--anton);font-size:64px;letter-spacing:0.02em;line-height:0.95;
+  text-transform:uppercase;display:block;
+  /* Distress the letterforms: turbulence displacement + threshold */
+  filter:url(#distress);
+  -webkit-filter:url(#distress);
+}
+/* PITCH in white, ATM in mustard */
+.hdr-title .t-white{color:var(--white)}
+.hdr-title .t-mo{color:var(--mo)}
+
+.hdr-sub{
+  font-family:var(--lora);font-style:italic;font-size:14px;
+  color:var(--muted);margin-top:10px
+}
+
+/* ── PROGRESS ── */
+.prog{display:flex;gap:8px;margin-bottom:22px;align-items:center;justify-content:center}
+.pd{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,0.1);transition:background 0.35s,width 0.3s}
+.pd.done{background:var(--mo)}
+.pd.active{background:var(--mo);opacity:0.5;width:42px}
+
+/* ── ATM STAGE ── */
+.atm-stage{
+  position:relative;
+  width:480px;
+  margin:0 auto 20px;
+  user-select:none;
+}
+
+/* Side buttons — positioned relative to the 3D front face area */
+.side-btns{position:absolute;display:flex;flex-direction:column;gap:16px}
+.side-btns.left{left:14px;top:148px}
+.side-btns.right{right:46px;top:148px}
+
+.sbtn{
+  width:38px;height:22px;border-radius:4px;
+  background:rgba(255,255,255,0.06);
+  border:1.5px solid rgba(255,255,255,0.16);
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.4s,border-color 0.4s,box-shadow 0.4s
+}
+.sbtn.lit{
+  background:var(--mo);border-color:var(--mo);
+  box-shadow:0 0 12px var(--mo-glow),0 0 26px var(--mo-glow)
+}
+.sbtn-line{width:20px;height:2px;border-radius:1px;background:rgba(255,255,255,0.22);transition:background 0.3s}
+.sbtn.lit .sbtn-line{background:rgba(0,0,0,0.45)}
+
+.atm-screen-label{
+  position:absolute;
+  /* Position over the screen area of the 3D front face */
+  top:162px;left:50%;
+  transform:translateX(-28px);
+  width:130px;text-align:center;
+  font-family:var(--over);font-size:7.5px;letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(196,151,42,0.9);pointer-events:none;line-height:1.7
+}
+
+.ticket-glow{
+  position:absolute;
+  bottom:52px;left:50%;
+  transform:translateX(-18px);
+  width:96px;height:6px;border-radius:3px;background:transparent;
+  transition:background 0.5s,box-shadow 0.5s
+}
+.ticket-glow.active{background:var(--mo);box-shadow:0 0 14px var(--mo-glow),0 0 30px var(--mo-glow)}
+
+/* ── QUESTION PANEL ── */
+.q-panel{width:100%;max-width:520px;margin:0 auto}
+.step{display:none}
+.step.active{display:block}
+
+.step-lbl{
+  font-family:var(--over);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;text-align:center
+}
+.step-q{
+  font-family:var(--anton);font-size:22px;letter-spacing:0.02em;text-transform:uppercase;
+  color:var(--white);text-align:center;line-height:1.15;margin-bottom:6px
+}
+.step-hint{
+  font-family:var(--lora);font-style:italic;font-size:13px;
+  color:var(--muted);text-align:center;margin-bottom:22px;line-height:1.6
+}
+
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:24px}
+.opts.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.opt{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.11);
+  border-radius:10px;padding:13px 15px;text-align:left;
+  transition:border-color 0.2s,background 0.2s;width:100%
+}
+.opt:hover{border-color:rgba(196,151,42,0.5);background:rgba(196,151,42,0.06)}
+.opt.sel{border:1.5px solid var(--mo);background:rgba(196,151,42,0.09)}
+.opt-tag{
+  font-family:var(--over);font-size:9px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--mo);margin-bottom:4px
+}
+.opt-name{font-family:var(--over);font-size:13px;font-weight:700;color:var(--white);margin-bottom:2px;line-height:1.3}
+.opt-desc{font-family:var(--lora);font-style:italic;font-size:11px;color:var(--muted);line-height:1.45}
+
+/* Discovery redirect panel */
+.discovery-panel{
+  background:rgba(196,151,42,0.08);
+  border:1.5px solid rgba(196,151,42,0.4);
+  border-radius:12px;padding:24px 22px;margin-bottom:24px;text-align:center
+}
+.dp-icon{font-size:28px;margin-bottom:12px}
+.dp-title{
+  font-family:var(--anton);font-size:20px;letter-spacing:0.03em;text-transform:uppercase;
+  color:var(--mo);margin-bottom:8px
+}
+.dp-body{
+  font-family:var(--lora);font-style:italic;font-size:13px;
+  color:rgba(255,255,255,0.75);line-height:1.65;margin-bottom:18px
+}
+.dp-body b{font-style:normal;font-weight:600;color:var(--white)}
+
+/* Text inputs */
+.inp-wrap{margin-bottom:24px;display:flex;flex-direction:column;gap:11px}
+.inp-lbl{
+  font-family:var(--over);font-size:10px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px
+}
+input[type=text]{
+  width:100%;padding:11px 16px;font-family:var(--over);font-size:14px;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.13);
+  border-radius:8px;color:var(--white);outline:none;transition:border-color 0.2s
+}
+input[type=text]:focus{border-color:rgba(196,151,42,0.7)}
+input[type=text]::placeholder{color:rgba(255,255,255,0.22)}
+
+/* Checkboxes */
+.cb-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.cb-item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  border-radius:9px;padding:12px 14px;cursor:pointer
+}
+.cb-item:hover{border-color:rgba(255,255,255,0.22)}
+.cb-item input[type=checkbox]{width:15px;height:15px;margin-top:2px;accent-color:var(--mo);flex-shrink:0;cursor:pointer}
+.cb-txt{font-family:var(--over);font-size:12px;color:rgba(255,255,255,0.8);line-height:1.5}
+.cb-txt b{font-weight:700;color:var(--white)}
+
+/* Nav */
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nbtn{
+  font-family:var(--over);padding:9px 20px;font-size:12px;font-weight:700;
+  border-radius:7px;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.65);
+  transition:background 0.15s,color 0.15s
+}
+.nbtn:hover{background:rgba(255,255,255,0.07);color:var(--white)}
+.nbtn.primary{background:var(--mo);color:var(--black);border-color:var(--mo)}
+.nbtn.primary:hover{background:#d4a730}
+.nbtn:disabled{opacity:0.22;cursor:not-allowed}
+
+/* ── TICKET STAGE ── */
+.ticket-stage{width:100%;max-width:480px;margin:0 auto;display:none}
+.ticket-stage.show{display:block}
+
+@keyframes printOut{
+  from{clip-path:inset(0 0 100% 0);opacity:0;transform:translateY(-10px)}
+  to{clip-path:inset(0 0 0% 0);opacity:1;transform:translateY(0)}
+}
+
+/* ── TICKET ── */
+.ticket{
+  background-color:var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg,transparent,transparent 22px,rgba(0,0,0,0.035) 22px,rgba(0,0,0,0.035) 23px);
+  border-radius:4px 4px 0 0;
+  padding:26px 24px 40px;
+  position:relative;
+  animation:printOut 1s cubic-bezier(0.22,1,0.36,1) forwards;
+  animation-delay:0.25s;
+  opacity:0;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 620' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H480 V608 Q470 620 460 612 Q450 604 440 612 Q430 620 420 612 Q410 604 400 612 Q390 620 380 612 Q370 604 360 612 Q350 620 340 612 Q330 604 320 612 Q310 620 300 612 Q290 604 280 612 Q270 620 260 612 Q250 604 240 612 Q230 620 220 612 Q210 604 200 612 Q190 620 180 612 Q170 604 160 612 Q150 620 140 612 Q130 604 120 612 Q110 620 100 612 Q90 604 80 612 Q70 620 60 612 Q50 604 40 612 Q30 620 20 612 Q10 604 0 612 Z'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 620' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H480 V608 Q470 620 460 612 Q450 604 440 612 Q430 620 420 612 Q410 604 400 612 Q390 620 380 612 Q370 604 360 612 Q350 620 340 612 Q330 604 320 612 Q310 620 300 612 Q290 604 280 612 Q270 620 260 612 Q250 604 240 612 Q230 620 220 612 Q210 604 200 612 Q190 620 180 612 Q170 604 160 612 Q150 620 140 612 Q130 604 120 612 Q110 620 100 612 Q90 604 80 612 Q70 620 60 612 Q50 604 40 612 Q30 620 20 612 Q10 604 0 612 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  box-shadow:0 10px 50px rgba(0,0,0,0.55);
+}
+
+.t-hdr{margin-bottom:16px;padding-bottom:14px;border-bottom:2.5px solid var(--ink)}
+.t-eye{font-family:var(--over);font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(15,13,10,0.4);margin-bottom:4px}
+.t-title{font-family:var(--anton);font-size:26px;letter-spacing:0.02em;text-transform:uppercase;color:var(--ink);line-height:1}
+.t-title span{color:var(--mo)}
+.t-partner{font-family:var(--lora);font-style:italic;font-size:13px;color:rgba(15,13,10,0.6);margin-top:5px;line-height:1.3}
+
+.t-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tmeta{
+  font-family:var(--over);font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:3px
+}
+.tmeta.gold{background:var(--mo);color:var(--black)}
+
+.t-ch{margin-bottom:12px}
+.t-ch-lbl{
+  font-family:var(--over);font-size:8px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;
+  color:rgba(15,13,10,0.38);margin-bottom:6px;
+  border-top:1px solid rgba(15,13,10,0.1);padding-top:10px
+}
+.t-row{display:flex;align-items:flex-start;gap:9px;padding:5px 0;border-bottom:1px solid rgba(15,13,10,0.07)}
+.t-row:last-child{border-bottom:none}
+.t-num{font-family:var(--over);font-size:9px;font-weight:700;color:rgba(15,13,10,0.28);min-width:18px;padding-top:2px;font-variant-numeric:tabular-nums}
+.t-info{flex:1}
+.t-name{font-family:var(--over);font-size:12px;font-weight:700;color:var(--ink);line-height:1.3;margin-bottom:2px}
+.t-note{font-family:var(--lora);font-size:10px;color:rgba(15,13,10,0.58);line-height:1.5}
+.t-badge{
+  display:inline-block;font-family:var(--over);font-size:8px;font-weight:700;
+  letter-spacing:0.05em;text-transform:uppercase;padding:2px 6px;border-radius:2px;margin-top:3px
+}
+.tb-inc{background:#d3ecda;color:#1a5c28}
+.tb-opt{background:rgba(15,13,10,0.07);color:rgba(15,13,10,0.48)}
+.tb-cut{background:#fde0e0;color:#8b2020}
+
+.t-total{
+  font-family:var(--over);font-size:11px;color:rgba(15,13,10,0.6);
+  margin-top:10px;padding-top:10px;border-top:2px solid var(--ink)
+}
+.t-total b{font-weight:700;color:var(--ink)}
+.t-total .over{color:#a02}
+
+.t-guidance{
+  background:rgba(15,13,10,0.05);border-left:3px solid var(--mo);
+  border-radius:0 4px 4px 0;padding:12px 14px;margin-top:14px
+}
+.tg-title{font-family:var(--over);font-size:8px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(15,13,10,0.38);margin-bottom:8px}
+.tg-item{font-family:var(--lora);font-size:10px;color:rgba(15,13,10,0.65);line-height:1.55;padding:4px 0;border-bottom:1px dashed rgba(15,13,10,0.1)}
+.tg-item:last-child{border-bottom:none}
+.tg-item b{font-family:var(--over);font-weight:700;font-size:9px;color:var(--ink)}
+
+.t-conf{
+  background:#fff8e1;border:1px solid #e0c44a;border-radius:4px;
+  padding:9px 12px;margin-top:12px;
+  font-family:var(--over);font-size:10px;color:#7a5000;line-height:1.5
+}
+
+.t-foot{
+  margin-top:18px;padding-top:10px;border-top:1px dashed rgba(15,13,10,0.18);
+  text-align:center;font-family:var(--over);font-size:8px;color:rgba(15,13,10,0.28);
+  letter-spacing:0.12em;text-transform:uppercase
+}
+
+/* Ticket nav */
+.ticket-nav{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.tnbtn{
+  font-family:var(--over);font-size:11px;font-weight:600;
+  color:var(--muted);background:none;border:1px solid rgba(255,255,255,0.15);
+  border-radius:7px;padding:8px 16px;cursor:pointer;
+  transition:color 0.15s,border-color 0.15s,background 0.15s
+}
+.tnbtn:hover{color:var(--white);border-color:rgba(255,255,255,0.35);background:rgba(255,255,255,0.05)}
+</style>
+</head>
+<body>
+
+<!-- SVG filter definitions — must be inline in the DOM for CSS filter:url() to work -->
+<svg class="page-filters" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Distress filter: displaces edges to create crumbled ink effect -->
+    <filter id="distress" x="-5%" y="-10%" width="110%" height="130%" color-interpolation-filters="sRGB">
+      <!-- Step 1: generate rough noise -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.075" numOctaves="4" seed="7" result="noise"/>
+      <!-- Step 2: use noise to displace source -->
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+      <!-- Step 3: boost contrast to crumble thin strokes -->
+      <feComponentTransfer in="displaced" result="contrasted">
+        <feFuncA type="gamma" amplitude="1" exponent="0.75" offset="0"/>
+      </feComponentTransfer>
+      <!-- Step 4: composite displaced over original at reduced opacity to keep legibility -->
+      <feBlend in="SourceGraphic" in2="contrasted" mode="normal" result="blend"/>
+      <feComposite in="blend" in2="SourceGraphic" operator="atop"/>
+    </filter>
+    <!-- Concrete grain filter for background canvas element -->
+    <filter id="bggrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="4" seed="5" stitchTiles="stitch" result="grain"/>
+      <feColorMatrix type="saturate" values="0" result="grey"/>
+      <feBlend in="SourceGraphic" in2="grey" mode="soft-light"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Background canvas: renders the concrete texture using the filter -->
+<canvas id="bgCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0" aria-hidden="true"></canvas>
+
+<div class="hdr">
+  <div class="hdr-eye">Movember · Partnerships</div>
+  <div class="hdr-title"><span class="t-white">PITCH </span><span class="t-mo">ATM</span></div>
+  <div class="hdr-sub">Answer five questions. Collect your slides.</div>
+</div>
+
+<div class="prog" id="prog">
+  <div class="pd active" id="pd0"></div>
+  <div class="pd" id="pd1"></div>
+  <div class="pd" id="pd2"></div>
+  <div class="pd" id="pd3"></div>
+  <div class="pd" id="pd4"></div>
+</div>
+
+<!-- ══ ATM ══ -->
+<div class="atm-stage" id="atmStage">
+  <div class="side-btns left">
+    <div class="sbtn" id="lb0"><div class="sbtn-line"></div></div>
+    <div class="sbtn" id="lb1"><div class="sbtn-line"></div></div>
+    <div class="sbtn" id="lb2"><div class="sbtn-line"></div></div>
+  </div>
+  <div class="side-btns right">
+    <div class="sbtn" id="rb0"><div class="sbtn-line"></div></div>
+    <div class="sbtn" id="rb1"><div class="sbtn-line"></div></div>
+    <div class="sbtn" id="rb2"><div class="sbtn-line"></div></div>
+  </div>
+
+  <svg viewBox="0 0 480 520" xmlns="http://www.w3.org/2000/svg" width="480" height="520" aria-hidden="true" style="display:block">
+    <defs>
+      <!-- Sketch roughen: displaces strokes to look hand-drawn -->
+      <filter id="sk" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="3" seed="9" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- Heavier sketch for the main body outline -->
+      <filter id="sk2" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.04" numOctaves="4" seed="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- Very subtle for fine details -->
+      <filter id="sk0" x="-2%" y="-2%" width="104%" height="104%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="21" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <!-- Hatching pattern for side face shading -->
+      <pattern id="hatch" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(-35)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.09)" stroke-width="1.2"/>
+      </pattern>
+      <!-- Denser hatch for top face -->
+      <pattern id="hatch2" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(10)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+      </pattern>
+    </defs>
+
+    <!--
+      3D ATM in 2-point perspective sketch style.
+      Viewed from slightly right, slightly above.
+
+      Key vertices (approx, perspective foreshortening applied manually):
+      The machine is ~240 wide, ~370 tall, ~60 deep.
+
+      FRONT face corners:  TL(100,52)  TR(310,40)  BR(310,432)  BL(100,444)
+      RIGHT face corners:  TR(310,40)  TR-back(372,72)  BR-back(372,464)  BR(310,432)
+      TOP face corners:    TL(100,52)  TR(310,40)  TR-back(372,72)  TL-back(162,84)
+
+      All coordinates are hand-tweaked to feel like a natural sketch with
+      slightly imperfect parallels — not a ruler-perfect isometric projection.
+    -->
+
+    <!-- ═══ FACES: filled polygons first, then line-art on top ═══ -->
+
+    <!-- TOP face — darkest, nearly invisible, slight warm tint -->
+    <polygon points="100,52 312,38 374,70 162,84"
+      fill="rgba(255,255,255,0.03)" filter="url(#sk0)"/>
+    <!-- TOP face hatching -->
+    <polygon points="100,52 312,38 374,70 162,84"
+      fill="url(#hatch2)" filter="url(#sk0)"/>
+
+    <!-- RIGHT side face — medium shading shows depth -->
+    <polygon points="312,38 374,70 374,466 312,434"
+      fill="rgba(255,255,255,0.025)"/>
+    <!-- Right face hatching — denser to read as shadowed side -->
+    <polygon points="312,38 374,70 374,466 312,434"
+      fill="url(#hatch)"/>
+
+    <!-- FRONT face — lightest, where all the action is -->
+    <polygon points="100,52 312,38 312,434 100,446"
+      fill="rgba(255,255,255,0.018)"/>
+
+    <!-- ═══ OUTER BODY OUTLINE — heavy wobbly strokes ═══ -->
+    <!-- Front face outline -->
+    <path d="M 102,54 L 310,40 L 310,432 L 102,444 Z"
+      fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"
+      filter="url(#sk2)"/>
+    <!-- Right face outline (shared edge with front already drawn) -->
+    <path d="M 310,40 L 373,71 L 373,465 L 310,432"
+      fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"
+      filter="url(#sk2)" opacity="0.85"/>
+    <!-- Top face outline -->
+    <path d="M 102,54 L 310,40 L 373,71 L 165,85 Z"
+      fill="none" stroke="white" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"
+      filter="url(#sk)" opacity="0.8"/>
+
+    <!-- ═══ TOP BEZEL STRIP on front face ═══ -->
+    <path d="M 108,62 L 304,49 L 304,92 L 108,106 Z"
+      fill="rgba(255,255,255,0.04)" stroke="white" stroke-width="1.6"
+      stroke-linejoin="round" filter="url(#sk)" opacity="0.9"/>
+    <!--
+      Front face perspective angle:
+      Top-left(100,52) → Top-right(310,40): Δx=210, Δy=-12 → angle = atan(-12/210) ≈ -3.27°
+      All front-face text rotates -3.27deg around its anchor point.
+      transform="rotate(-3.27, anchorX, anchorY)"
+    -->
+    <!-- MOVEMBER — centred in bezel, rotated to front face plane -->
+    <text
+      font-family="Anton,sans-serif" font-size="11.5" fill="white" letter-spacing="4.5"
+      text-anchor="middle"
+      transform="rotate(-3.27, 206, 78) translate(206, 78)"
+      filter="url(#sk0)" opacity="0.9">MOVEMBER</text>
+
+    <!-- Corner screws on front face -->
+    <circle cx="116" cy="68" r="3.5" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" filter="url(#sk0)"/>
+    <circle cx="300" cy="57" r="3.5" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" filter="url(#sk0)"/>
+    <circle cx="116" cy="432" r="3.5" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" filter="url(#sk0)"/>
+    <circle cx="300" cy="421" r="3.5" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" filter="url(#sk0)"/>
+
+    <!-- ═══ SCREEN on front face ═══ -->
+    <!-- Screen is foreshortened: left edge lower than right -->
+    <path d="M 118,118 L 296,106 L 296,228 L 118,242 Z"
+      fill="rgba(196,151,42,0.07)" stroke="white" stroke-width="2.2"
+      stroke-linejoin="round" filter="url(#sk)"/>
+    <!-- Screen inner bevel -->
+    <path d="M 124,124 L 290,112 L 290,222 L 124,236 Z"
+      fill="rgba(196,151,42,0.04)" stroke="rgba(255,255,255,0.2)" stroke-width="1"
+      stroke-linejoin="round" filter="url(#sk0)"/>
+    <!-- Scanlines inside screen -->
+    <g opacity="0.14" filter="url(#sk0)">
+      <line x1="118" y1="134" x2="296" y2="122" stroke="white" stroke-width="0.5"/>
+      <line x1="118" y1="148" x2="296" y2="136" stroke="white" stroke-width="0.5"/>
+      <line x1="118" y1="162" x2="296" y2="150" stroke="white" stroke-width="0.5"/>
+      <line x1="118" y1="176" x2="296" y2="164" stroke="white" stroke-width="0.5"/>
+      <line x1="118" y1="190" x2="296" y2="178" stroke="white" stroke-width="0.5"/>
+      <line x1="118" y1="204" x2="296" y2="192" stroke="white" stroke-width="0.5"/>
+      <line x1="118" y1="218" x2="296" y2="206" stroke="white" stroke-width="0.5"/>
+    </g>
+    <!-- Screen content: status text blocks (rotated to front face plane) -->
+    <rect x="130" y="128" width="80" height="6" rx="2"
+      fill="rgba(196,151,42,0.4)" transform="rotate(-3.27, 170, 131)"/>
+    <rect x="130" y="140" width="130" height="4" rx="2"
+      fill="rgba(255,255,255,0.12)" transform="rotate(-3.27, 195, 142)"/>
+    <rect x="130" y="150" width="110" height="4" rx="2"
+      fill="rgba(255,255,255,0.1)" transform="rotate(-3.27, 185, 152)"/>
+    <!-- Screen step dots — follow the slight downward slope left-to-right -->
+    <circle id="sdot0" cx="148" cy="178" r="5.5" fill="rgba(196,151,42,0.2)" stroke="rgba(196,151,42,0.55)" stroke-width="1.5" filter="url(#sk0)"/>
+    <circle id="sdot1" cx="166" cy="177" r="5.5" fill="rgba(196,151,42,0.2)" stroke="rgba(196,151,42,0.55)" stroke-width="1.5" filter="url(#sk0)"/>
+    <circle id="sdot2" cx="184" cy="176" r="5.5" fill="rgba(196,151,42,0.2)" stroke="rgba(196,151,42,0.55)" stroke-width="1.5" filter="url(#sk0)"/>
+    <circle id="sdot3" cx="202" cy="175" r="5.5" fill="rgba(196,151,42,0.2)" stroke="rgba(196,151,42,0.55)" stroke-width="1.5" filter="url(#sk0)"/>
+    <circle id="sdot4" cx="220" cy="174" r="5.5" fill="rgba(196,151,42,0.2)" stroke="rgba(196,151,42,0.55)" stroke-width="1.5" filter="url(#sk0)"/>
+    <!-- Moustache on screen — rotated to lie on front face -->
+    <g transform="rotate(-3.27, 180, 207)">
+      <path d="M 152,208 C 157,201 165,201 170,206 C 175,211 177,210 180,208 C 183,210 185,211 190,206 C 195,201 203,201 208,208"
+        fill="none" stroke="rgba(196,151,42,0.7)" stroke-width="2.2" stroke-linecap="round" filter="url(#sk0)"/>
+    </g>
+
+    <!-- ═══ KEYPAD PANEL on front face ═══ -->
+    <path d="M 118,258 L 296,246 L 296,368 L 118,382 Z"
+      fill="rgba(255,255,255,0.025)" stroke="white" stroke-width="1.8"
+      stroke-linejoin="round" filter="url(#sk)" opacity="0.7"/>
+    <!-- Keypad buttons — each row rotated to front face plane -->
+    <g filter="url(#sk0)" opacity="0.52" stroke="white" stroke-width="1" fill="none">
+      <!-- Row 1 -->
+      <rect x="130" y="265" width="34" height="18" rx="3" transform="rotate(-3.27, 147, 274)"/>
+      <rect x="177" y="262" width="34" height="18" rx="3" transform="rotate(-3.27, 194, 271)"/>
+      <rect x="224" y="259" width="34" height="18" rx="3" transform="rotate(-3.27, 241, 268)"/>
+      <!-- Row 2 -->
+      <rect x="130" y="290" width="34" height="18" rx="3" transform="rotate(-3.27, 147, 299)"/>
+      <rect x="177" y="287" width="34" height="18" rx="3" transform="rotate(-3.27, 194, 296)"/>
+      <rect x="224" y="284" width="34" height="18" rx="3" transform="rotate(-3.27, 241, 293)"/>
+      <!-- Row 3 -->
+      <rect x="130" y="315" width="34" height="18" rx="3" transform="rotate(-3.27, 147, 324)"/>
+      <rect x="177" y="312" width="34" height="18" rx="3" transform="rotate(-3.27, 194, 321)"/>
+      <rect x="224" y="309" width="34" height="18" rx="3" transform="rotate(-3.27, 241, 318)"/>
+      <!-- Row 4 cancel -->
+      <rect x="224" y="334" width="34" height="18" rx="3" transform="rotate(-3.27, 241, 343)"/>
+    </g>
+    <!-- Enter key — mustard, rotated to front face -->
+    <rect id="enterKey" x="130" y="334" width="82" height="18" rx="3"
+      fill="rgba(196,151,42,0.18)" stroke="rgba(196,151,42,0.6)" stroke-width="1.5"
+      transform="rotate(-3.27, 171, 343)" filter="url(#sk0)"/>
+    <!-- ENTER text — rotated to sit on front face plane -->
+    <text
+      font-family="Anton,sans-serif" font-size="8.5" fill="rgba(196,151,42,0.88)"
+      letter-spacing="3" text-anchor="middle"
+      transform="rotate(-3.27, 171, 345) translate(171, 345)">ENTER</text>
+
+    <!-- ═══ CARD SLOT ═══ -->
+    <path d="M 130,388 L 280,379 L 280,391 L 130,400 Z"
+      fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round" filter="url(#sk0)" opacity="0.5"/>
+    <!-- INSERT CARD label above slot — rotated to front face -->
+    <text
+      font-family="Overpass,sans-serif" font-size="7" fill="rgba(255,255,255,0.32)"
+      letter-spacing="1.8" text-anchor="middle"
+      transform="rotate(-3.27, 205, 374) translate(205, 374)">INSERT CARD</text>
+
+    <!-- ═══ TICKET SLOT ═══ -->
+    <path d="M 140,412 L 272,404 L 272,418 L 140,426 Z"
+      fill="rgba(196,151,42,0.05)" stroke="white" stroke-width="2.2"
+      stroke-linejoin="round" filter="url(#sk)" opacity="0.9"/>
+    <!-- COLLECT SLIDES label below slot — rotated to front face -->
+    <text
+      font-family="Overpass,sans-serif" font-size="7.5" fill="rgba(255,255,255,0.3)"
+      letter-spacing="1.5" text-anchor="middle"
+      transform="rotate(-3.27, 206, 436) translate(206, 436)">COLLECT SLIDES</text>
+
+    <!-- ═══ RIGHT SIDE FACE DETAILS ═══ -->
+    <!-- Vertical cable/conduit line on right face -->
+    <line x1="334" y1="80" x2="334" y2="455"
+      stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="4,6"
+      filter="url(#sk0)"/>
+    <!-- Venting slats on right face -->
+    <g opacity="0.28" stroke="white" stroke-width="1" filter="url(#sk0)">
+      <line x1="316" y1="140" x2="368" y2="153"/>
+      <line x1="316" y1="155" x2="368" y2="168"/>
+      <line x1="316" y1="170" x2="368" y2="183"/>
+      <line x1="316" y1="185" x2="368" y2="198"/>
+      <line x1="316" y1="200" x2="368" y2="213"/>
+    </g>
+
+    <!-- ═══ TOP FACE DETAILS ═══ -->
+    <!-- Slight surface detail on top -->
+    <line x1="140" y1="62" x2="170" y2="60" stroke="rgba(255,255,255,0.15)" stroke-width="1" filter="url(#sk0)"/>
+    <line x1="200" y1="58" x2="310" y2="48" stroke="rgba(255,255,255,0.1)" stroke-width="0.8" filter="url(#sk0)"/>
+
+    <!-- ═══ SHADOW/GROUND ═══ -->
+    <!-- Cast shadow — ellipse under the machine -->
+    <ellipse cx="230" cy="490" rx="145" ry="18"
+      fill="rgba(0,0,0,0.55)" filter="url(#sk0)"/>
+    <!-- Ground contact line -->
+    <line x1="96" y1="472" x2="376" y2="490"
+      stroke="rgba(255,255,255,0.12)" stroke-width="1.2" filter="url(#sk0)"/>
+
+    <!-- ═══ EXTRA SKETCH MARKS — hand-drawn feel ═══ -->
+    <!-- Quick construction lines / emphasis marks on body corners -->
+    <!-- Top-left front corner emphasis -->
+    <line x1="94" y1="50" x2="88" y2="44" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="94" y1="50" x2="92" y2="42" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-linecap="round"/>
+    <!-- Top-right front corner -->
+    <line x1="312" y1="36" x2="318" y2="30" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Bottom-left front corner -->
+    <line x1="94" y1="448" x2="88" y2="454" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Depth seam where right-face meets front face — slightly doubled for weight -->
+    <line x1="312" y1="38" x2="312" y2="435"
+      stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"
+      filter="url(#sk0)"/>
+  </svg>
+
+  <div class="ticket-glow" id="ticketGlow"></div>
+  <div class="atm-screen-label" id="screenLabel">Insert details<br>to begin</div>
+</div>
+
+<!-- ══ QUESTIONS ══ -->
+<div class="q-panel" id="qPanel">
+
+  <!-- S0: Stage (now includes Discovery) -->
+  <div class="step active" id="s0">
+    <div class="step-lbl">Step 1 of 5 · Relationship stage</div>
+    <div class="step-q">Where are you in the relationship?</div>
+    <div class="step-hint">This shapes which slides you need — and whether you're in the right deck at all.</div>
+    <div class="opts">
+      <button class="opt" onclick="pickStage(this,'discovery')">
+        <div class="opt-tag">Discovery</div>
+        <div class="opt-name">First meeting — learning about their business</div>
+        <div class="opt-desc">Don't use the Pitch Kit. Use the Discovery Discussion Guide instead.</div>
+      </button>
+      <button class="opt" onclick="pickStage(this,'cultivation')">
+        <div class="opt-tag">Cultivation</div>
+        <div class="opt-name">New partner — building interest</div>
+        <div class="opt-desc">Make them fall in love with the problem before you sell anything.</div>
+      </button>
+      <button class="opt" onclick="pickStage(this,'proposal')">
+        <div class="opt-tag">Proposal</div>
+        <div class="opt-name">They're expecting a formal proposal</div>
+        <div class="opt-desc">Include approach, costs, and team. They've said yes in principle.</div>
+      </button>
+      <button class="opt" onclick="pickStage(this,'stewardship')">
+        <div class="opt-tag">Stewardship</div>
+        <div class="opt-name">Existing partner — renew or grow</div>
+        <div class="opt-desc">Lead with impact. They already believe.</div>
+      </button>
+    </div>
+    <!-- Discovery redirect panel — hidden by default -->
+    <div class="discovery-panel" id="discoveryPanel" style="display:none">
+      <div class="dp-icon">🧭</div>
+      <div class="dp-title">Wrong deck, right instinct.</div>
+      <div class="dp-body">
+        First meetings aren't for pitching — they're for listening.<br><br>
+        You need the <b>Discovery Discussion Guide</b>, not the Pitch Kit.
+        It gives you the questions, the frameworks, and the listening structure
+        to walk out of that first meeting knowing exactly which slides to load next time.
+      </div>
+      <button class="nbtn primary" style="margin:0 auto;display:block;font-size:13px;padding:11px 24px" onclick="openDiscovery()">Open Discovery Guide ↗</button>
+    </div>
+    <div class="nav" id="s0nav"><span></span><button class="nbtn primary" id="n0" disabled onclick="go(1)">Next →</button></div>
+  </div>
+
+  <!-- S1: Audience -->
+  <div class="step" id="s1">
+    <div class="step-lbl">Step 2 of 5 · Audience</div>
+    <div class="step-q">Who's in the room?</div>
+    <div class="step-hint">Pick the bucket that best describes your primary contact.</div>
+    <div class="opts two">
+      <button class="opt" onclick="pick(this,'aud','walls')">
+        <div class="opt-tag">In their walls</div>
+        <div class="opt-name">HR / People / Wellbeing</div>
+        <div class="opt-desc">Retention, engagement, absenteeism.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'aud','splash')">
+        <div class="opt-tag">Making a splash</div>
+        <div class="opt-name">CMO / Brand / Comms</div>
+        <div class="opt-desc">Reach, cultural relevance, cut-through.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'aud','bucks')">
+        <div class="opt-tag">Making the bucks</div>
+        <div class="opt-name">CFO / Commercial / Growth</div>
+        <div class="opt-desc">Revenue targets. Numbers, not narrative.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'aud','beyond')">
+        <div class="opt-tag">Beyond their walls</div>
+        <div class="opt-name">Funders / Foundations</div>
+        <div class="opt-desc">System change, evidence base, long-term outcomes.</div>
+      </button>
+    </div>
+    <div class="nav"><button class="nbtn" onclick="go(0)">← Back</button><button class="nbtn primary" id="n1" disabled onclick="go(2)">Next →</button></div>
+  </div>
+
+  <!-- S2: Partner name only -->
+  <div class="step" id="s2">
+    <div class="step-lbl">Step 3 of 5 · The partner</div>
+    <div class="step-q">Who are you pitching?</div>
+    <div class="step-hint">Just the name — this personalises your cover, letter, and slide guidance.</div>
+    <div class="inp-wrap">
+      <div>
+        <label class="inp-lbl" for="pName">Partner name</label>
+        <input type="text" id="pName" placeholder="e.g. Unilever" oninput="chk2()" autocomplete="off">
+      </div>
+    </div>
+    <div class="nav"><button class="nbtn" onclick="go(1)">← Back</button><button class="nbtn primary" id="n2" disabled onclick="go(3)">Next →</button></div>
+  </div>
+
+  <!-- S3: Case study -->
+  <div class="step" id="s3">
+    <div class="step-lbl">Step 4 of 5 · Case study</div>
+    <div class="step-q">Which case study fits best?</div>
+    <div class="step-hint">One story told well beats three. Pick the one they can see themselves in.</div>
+    <div class="opts">
+      <button class="opt" onclick="pick(this,'cs','gillette')">
+        <div class="opt-name">Gillette × Movember</div>
+        <div class="opt-desc">13 years, $76M raised, 20+ markets. Best for: brand/CMO, consumer goods, long-term commercial story.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'cs','pringles')">
+        <div class="opt-name">Pringles × Movember</div>
+        <div class="opt-desc">$4.3M raised, 88.6% peak email CTR. Best for: FMCG, retail, in-store activation, workforce mobilisation.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'cs','howdens')">
+        <div class="opt-name">Howdens × Movember</div>
+        <div class="opt-desc">+115% employee fundraising YoY, £78K raised. Best for: HR/People, trades workforce, wellbeing ROI.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'cs','gemini')">
+        <div class="opt-name">Google Gemini × Movember</div>
+        <div class="opt-desc">£1M raised, +75% Gemini DAU, 90K+ polaroids. Best for: tech/innovation, CMO, creative differentiation.</div>
+      </button>
+      <button class="opt" onclick="pick(this,'cs','ladbible')">
+        <div class="opt-name">LADbible × Movember</div>
+        <div class="opt-desc">187M reach, 38M views, +18pt lift. Best for: media, Gen Z reach. Strictly confidential — handle carefully.</div>
+      </button>
+    </div>
+    <div class="nav"><button class="nbtn" onclick="go(2)">← Back</button><button class="nbtn primary" id="n3" disabled onclick="go(4)">Next →</button></div>
+  </div>
+
+  <!-- S4: Flags -->
+  <div class="step" id="s4">
+    <div class="step-lbl">Step 5 of 5 · Final checks</div>
+    <div class="step-q">A few last things</div>
+    <div class="step-hint">These adjust which slides to include and what to flag in your guidance.</div>
+    <div class="cb-list">
+      <label class="cb-item">
+        <input type="checkbox" id="ck_aware">
+        <div class="cb-txt"><b>This partner already knows Movember</b> — I don't need to sell the brand from scratch.</div>
+      </label>
+      <label class="cb-item">
+        <input type="checkbox" id="ck_why">
+        <div class="cb-txt"><b>I know their priority outcome</b> — I can reorder the value pillars to lead with what matters most to them.</div>
+      </label>
+      <label class="cb-item">
+        <input type="checkbox" id="ck_multi">
+        <div class="cb-txt"><b>Multiple stakeholders in the room</b> — more than one audience type present (e.g. HR and Finance together).</div>
+      </label>
+      <label class="cb-item">
+        <input type="checkbox" id="ck_lab">
+        <div class="cb-txt"><b>I'm using the LADbible case study</b> — I'll frame it as a multi-partner campaign Movember backed, not a lead LADbible partnership.</div>
+      </label>
+    </div>
+    <div class="nav"><button class="nbtn" onclick="go(3)">← Back</button><button class="nbtn primary" onclick="build()">Dispense slides ↗</button></div>
+  </div>
+
+</div><!-- /q-panel -->
+
+<!-- ══ TICKET ══ -->
+<div class="ticket-stage" id="ticketStage">
+  <div class="ticket" id="ticket"></div>
+  <div class="ticket-nav">
+    <button class="tnbtn" onclick="goBackFromTicket()">← Edit last answer</button>
+    <button class="tnbtn" onclick="reset()">Start over</button>
+  </div>
+</div>
+
+<script>
+var A={};
+
+var screenLabels=[
+  'Step 1 of 5\nRelationship stage',
+  'Step 2 of 5\nAudience',
+  'Step 3 of 5\nThe partner',
+  'Step 4 of 5\nCase study',
+  'Step 5 of 5\nFinal checks',
+  'Processing\nyour slides\u2026'
+];
+
+var btnMap=[
+  {side:'left',idx:0},
+  {side:'left',idx:1},
+  {side:'left',idx:2},
+  {side:'right',idx:0},
+  {side:'right',idx:1}
+];
+
+function pickStage(el,val){
+  el.closest('.opts').querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});
+  el.classList.add('sel');
+  A.stage=val;
+
+  var dp=document.getElementById('discoveryPanel');
+  var n0=document.getElementById('n0');
+  if(val==='discovery'){
+    dp.style.display='block';
+    n0.disabled=true;
+  } else {
+    dp.style.display='none';
+    n0.disabled=false;
+  }
+}
+
+function openDiscovery(){
+  /* In the full product this would link to the Discovery Discussion Guide */
+  alert('The Discovery Discussion Guide will open here.\n\nLink this button to the Discovery Guide document when deploying.');
+}
+
+function pick(el,key,val){
+  el.closest('.opts').querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});
+  el.classList.add('sel');
+  A[key]=val;
+  var sn=parseInt(el.closest('.step').id.replace('s',''));
+  var nb=document.getElementById('n'+sn);
+  if(nb) nb.disabled=false;
+}
+
+function chk2(){
+  document.getElementById('n2').disabled=document.getElementById('pName').value.trim().length===0;
+}
+
+function go(n){
+  document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active')});
+  document.getElementById('s'+n).classList.add('active');
+  updateProg(n);
+  lightBtns(n);
+  updateScreen(n);
+  document.getElementById('qPanel').style.display='';
+  document.getElementById('ticketStage').classList.remove('show');
+  window.scrollTo(0,0);
+}
+
+function updateProg(n){
+  for(var i=0;i<5;i++){
+    var d=document.getElementById('pd'+i);
+    d.className='pd';
+    if(i<n) d.classList.add('done');
+    else if(i===n) d.classList.add('active');
+  }
+}
+
+function lightBtns(n){
+  for(var i=0;i<5;i++){
+    var bm=btnMap[i];
+    var id=(bm.side==='left'?'lb':'rb')+bm.idx;
+    var el=document.getElementById(id);
+    if(i<n) el.classList.add('lit');
+    else el.classList.remove('lit');
+  }
+  for(var i=0;i<5;i++){
+    var dot=document.getElementById('sdot'+i);
+    if(i<n){
+      dot.setAttribute('fill','rgba(196,151,42,0.95)');
+      dot.setAttribute('stroke','rgba(196,151,42,1)');
+    } else {
+      dot.setAttribute('fill','rgba(196,151,42,0.2)');
+      dot.setAttribute('stroke','rgba(196,151,42,0.5)');
+    }
+  }
+}
+
+function updateScreen(n){
+  var lbl=document.getElementById('screenLabel');
+  var txt=screenLabels[n]||'';
+  lbl.innerHTML=txt.replace('\n','<br>');
+}
+
+function goBackFromTicket(){
+  /* Return to step 4 (final checks) */
+  document.getElementById('ticketStage').classList.remove('show');
+  document.getElementById('ticketGlow').classList.remove('active');
+  go(4);
+}
+
+function build(){
+  var stage=A.stage,aud=A.aud,cs=A.cs;
+  var name=document.getElementById('pName').value.trim();
+  var aware=document.getElementById('ck_aware').checked;
+  var knowwhy=document.getElementById('ck_why').checked;
+  var multi=document.getElementById('ck_multi').checked;
+  var lab=document.getElementById('ck_lab').checked;
+
+  lightBtns(5);
+  updateScreen(5);
+  document.getElementById('ticketGlow').classList.add('active');
+  for(var i=0;i<5;i++) document.getElementById('pd'+i).className='pd done';
+
+  var slides=[],n=0;
+  function s(ch,nm,status,note){
+    if(status!=='cut') n++;
+    slides.push({ch:ch,name:nm,status:status,note:note,num:status!=='cut'?n:'—'});
+  }
+
+  s('Opening','Cover slide','inc','Sub-line: "'+coverLine(aud,name)+'". Partner logo left, Movember right.');
+  s('Opening','Hello letter','inc',letterNote(stage,name,aud));
+
+  if(stage!=='stewardship'){
+    s('Problem','The reality of men\'s health','inc','Fixed. Every deck. Don\'t cut it.');
+    s('Problem','Why this matters to you','inc',wtmty(aud));
+    var iw=ifwgtrStatus(stage,aud);
+    s('Problem','What happens if we get this right',iw.status,iw.note);
+    s('Problem','Healthier men, healthier world','inc','End of Problem chapter. Lifts into the positive before pivoting to value.');
+  } else {
+    s('Problem','The reality of men\'s health','opt','Optional for stewardship — include if it\'s been a while since you last spoke.');
+    s('Problem','Healthier men, healthier world','opt','Optional for stewardship.');
+  }
+
+  var p1n=knowwhy?'Reach (lead — reorder to their priority)':'Reach';
+  s('Value','Value pillar: '+p1n,'inc',knowwhy?'Reorder pillars to lead with the one matching their stated priority outcome.':'Standard order is fine. Confirm their priority outcome before the meeting if possible.');
+  s('Value','Value pillar: A Movement Others Can\'t Build','inc','');
+  s('Value','Value pillar: Hard Conversations','inc','');
+  var he=heStatus(aud,stage);
+  s('Value','Value pillar: Health Expertise',he.status,he.note);
+  s('Value','What you get. What men get.','inc',wygNote(aud,knowwhy));
+
+  s('Proof','We\'ve done this before. Many times.','inc',aware?'They know Movember — use this to signal scale and sector breadth.':'Critical for low-awareness prospects. Let it land before moving to the case study.');
+  s('Proof','Case study: '+csName(cs),'inc',csNote(cs,lab));
+
+  s('Partnership','Why '+name+'?','inc','Bespoke. Write something specific about '+name+'\'s reach, workforce or audience. Don\'t leave the placeholder text.');
+  s('Partnership','How we partner','inc','Fixed "not just…" principles slide. Don\'t edit.');
+  var amb=ambStatus(stage);
+  s('Partnership','Where this could go',amb.status,amb.note);
+
+  if(stage==='proposal'){
+    s('Proposal','Our approach','inc','Phased plan: Discover → Develop → Refine. Fill in weeks and activities specifically.');
+    s('Proposal','Fees & scope','inc','No blank fields before sharing. Confirm MSA/SoW status before presenting.');
+    s('Proposal','The team','inc','Names, roles, one line each. Photos if possible.');
+  }
+
+  s('Close','Let\'s talk','inc','Partnership lead name, email, phone. End with an invitation, not a process.');
+
+  var total=slides.filter(function(x){return x.status!=='cut'}).length;
+  var over=total>15;
+  var guidance=buildGuidance(aud,stage,multi,aware,name,knowwhy);
+
+  var stageMap={cultivation:'Cultivation',proposal:'Proposal',stewardship:'Stewardship'};
+  var audMap={walls:'In Their Walls',splash:'Making a Splash',bucks:'Making the Bucks',beyond:'Beyond Their Walls'};
+  var chaps=['Opening','Problem','Value','Proof','Partnership'];
+  if(stage==='proposal') chaps.push('Proposal');
+  chaps.push('Close');
+
+  var h='';
+  h+='<div class="t-hdr">';
+  h+='<div class="t-eye">Movember · Pitch ATM</div>';
+  h+='<div class="t-title">SLIDE <span>SHOPPING LIST</span></div>';
+  h+='<div class="t-partner">'+name+' &times; Movember</div>';
+  h+='</div>';
+  h+='<div class="t-meta"><span class="tmeta gold">'+stageMap[stage]+'</span><span class="tmeta">'+audMap[aud]+'</span></div>';
+
+  chaps.forEach(function(ch){
+    var chs=slides.filter(function(x){return x.ch===ch});
+    if(!chs.length) return;
+    h+='<div class="t-ch"><div class="t-ch-lbl">'+ch+'</div>';
+    chs.forEach(function(sl){
+      var rc=sl.status==='cut'?'cut':(sl.status==='opt'?'opt':'inc');
+      h+='<div class="t-row"><div class="t-num">'+sl.num+'</div><div class="t-info">';
+      h+='<div class="t-name">'+sl.name+'</div>';
+      if(sl.note) h+='<div class="t-note">'+sl.note+'</div>';
+      var bc=sl.status==='inc'?'tb-inc':(sl.status==='opt'?'tb-opt':'tb-cut');
+      var bl=sl.status==='inc'?'Include':(sl.status==='opt'?'Optional':'Cut');
+      h+='<span class="t-badge '+bc+'">'+bl+'</span>';
+      h+='</div></div>';
+    });
+    h+='</div>';
+  });
+
+  h+='<div class="t-total">Total slides: <b>'+total+'</b>'+(over?' &mdash; <span class="over">over the 15-slide limit. Cut optional slides first.</span>':' &mdash; within the 15-slide limit ✓')+'</div>';
+
+  if(guidance.length){
+    h+='<div class="t-guidance"><div class="tg-title">Guidance for this pitch</div>';
+    guidance.forEach(function(g){h+='<div class="tg-item">'+g+'</div>'});
+    h+='</div>';
+  }
+
+  if(cs==='ladbible'){
+    h+='<div class="t-conf">⚠ <b>LADbible is confidential.</b> Frame as a Movember-backed multi-partner campaign. Do not distribute the slide externally or name LADbible as a formal Movember partner without separate approval.</div>';
+  }
+
+  h+='<div class="t-foot">Movember &middot; Partnerships &middot; Pitch ATM &middot; '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</div>';
+
+  document.getElementById('qPanel').style.display='none';
+  var ts=document.getElementById('ticketStage');
+  ts.classList.add('show');
+  /* Reset animation */
+  var tk=document.getElementById('ticket');
+  tk.innerHTML=h;
+  tk.style.animation='none';
+  tk.offsetHeight; /* reflow */
+  tk.style.animation='';
+  window.scrollTo(0,0);
+}
+
+/* ── helpers ── */
+function coverLine(aud,name){
+  return {
+    walls:'Combining '+name+'\'s workforce with Movember\'s expertise in men\'s health',
+    splash:'Combining '+name+'\'s reach with Movember\'s cultural credibility in men\'s health',
+    bucks:'Combining '+name+'\'s customer relationships with Movember\'s commercial engine',
+    beyond:'Combining '+name+'\'s mission with Movember\'s reach into men\'s health'
+  }[aud];
+}
+function letterNote(stage,name,aud){
+  var tone={walls:'professional and empathetic',splash:'confident and culturally fluent',bucks:'direct and evidence-led — no narrative language',beyond:'mission-driven and systems-oriented'}[aud];
+  return 'Tone: '+tone+'. Fill in the highlighted line with '+name+'\'s specific relevant outcome. Personalise the signatory to whoever owns the relationship.';
+}
+function wtmty(aud){
+  return {
+    walls:'"Young men at work feel alone." Lead stat: mental ill-health in men 30–34 rose 85% in a decade.',
+    splash:'"Men want to talk about their health. But they think they\'re alone in this." Stats: 95% say health is self-respect, 41% avoid check-ups anyway.',
+    bucks:'"Men buy your product every day. But they won\'t book a doctor\'s appointment." Same lead stats.',
+    beyond:'"The solutions exist. The will to act on them at scale must follow." Stat: 67% of male deaths trace to five preventable risk factors.'
+  }[aud];
+}
+function ifwgtrStatus(stage,aud){
+  if(aud==='bucks') return {status:'cut',note:'Cut entirely for Making the Bucks — they respond to commercial proof, not aspirational scenarios.'};
+  if(stage==='proposal') return {status:'cut',note:'Delete for Proposal — existing interest is assumed.'};
+  return {status:'inc',note:'Cultivation only. Delete for Proposal and Stewardship.'};
+}
+function heStatus(aud,stage){
+  if(aud==='bucks') return {status:'opt',note:'Include only if science credibility is a likely objection or category differentiator.'};
+  if(aud==='walls'&&stage!=='cultivation') return {status:'opt',note:'Include if the partner has challenged the evidence base before.'};
+  return {status:'inc',note:'Movember Institute framing. Check you\'re using the right audience variant.'};
+}
+function wygNote(aud,knowwhy){
+  var h={
+    walls:'"Men\'s health isn\'t a DE&I programme. It\'s a workforce strategy."',
+    splash:'"This isn\'t just a moment. It\'s a cultural platform."',
+    bucks:'"Men\'s health isn\'t just a logo. It\'s a commercial difference maker."',
+    beyond:'"This isn\'t just about men. It\'s about the whole ecosystem."'
+  }[aud];
+  return h+(knowwhy?' Reorder the four columns to lead with their priority outcome.':' Standard column order.');
+}
+function csName(cs){
+  return {gillette:'Gillette &times; Movember',pringles:'Pringles &times; Movember',howdens:'Howdens &times; Movember',gemini:'Google Gemini &times; Movember',ladbible:'LADbible &times; Movember'}[cs];
+}
+function csNote(cs,lab){
+  return {
+    gillette:'Best for CMO/brand and CFO audiences. $76M is your most powerful commercial proof point. 13 years signals staying power.',
+    pringles:'Strong FMCG/retail story. 88.6% peak email CTR is unusually high — lean into it for commercial audiences.',
+    howdens:'Best HR/workforce story in the bank. +115% YoY is hard to argue with for a People lead.',
+    gemini:'+75% Gemini DAU shows commercial upside for the partner. Good for CMO audiences who care about creative differentiation.',
+    ladbible:lab?'Confidential. Frame as a Movember-backed multi-partner campaign. Do not distribute externally.':'You selected this without confirming the confidentiality flag. Go back and confirm before presenting.'
+  }[cs];
+}
+function ambStatus(stage){
+  if(stage==='cultivation') return {status:'opt',note:'Only include if you\'ve had enough conversation to sketch phases. A blank template hurts more than it helps.'};
+  return {status:'inc',note:'Show phased ambition. Anchor the outcome statement to what they said in your first meeting.'};
+}
+function buildGuidance(aud,stage,multi,aware,name,knowwhy){
+  var g=[];
+  if(multi) g.push('<b>Multiple stakeholders:</b> Open with the workforce problem but pivot the value chapter to commercial outcomes if Finance is in the room. Use the "What you get" slide that maps to the most senior decision-maker.');
+  if(!aware) g.push('<b>Low brand awareness:</b> The "We\'ve done this before" slide is doing extra work here. Let it breathe before moving to the case study. Consider a brief verbal Movember intro first.');
+  if(knowwhy) g.push('<b>Pillar reordering:</b> Lead with the pillar that most directly addresses their stated priority. The "What you get" columns should follow the same order.');
+  var langMap={
+    bucks:'Use: incremental revenue, AOV, category share, conversion, LTV, cost-to-serve. Avoid: purpose, alignment, story, narrative, journey.',
+    splash:'Use: audience, cultural relevance, platform, creative territory, cut-through, moment. Avoid: stakeholder, intervention, capacity building, programme.',
+    walls:'Use: engagement, absenteeism, retention, psychological safety, wellbeing, presenteeism. Avoid: campaign, activation, consumers, marketing, brand uplift.',
+    beyond:'Use: shift the dial, system-level, evidence base, convening power, policy environment. Avoid: ROI, uplift, activation, campaign metrics.'
+  };
+  if(langMap[aud]) g.push('<b>Language rules:</b> '+langMap[aud]);
+  if(stage==='stewardship') g.push('<b>Stewardship mode:</b> Open with impact delivered. Don\'t re-pitch the cause — the job is to show what\'s been achieved and build the case for what comes next.');
+  if(stage==='proposal') g.push('<b>Proposal stage:</b> No blank fields in Fees & Scope before sharing. Confirm MSA/SoW status before presenting.');
+  g.push('<b>Stat sign-off required:</b> All case study stats must be approved by Alex and Rose before the deck goes to any external contact.');
+  return g;
+}
+
+function reset(){
+  A={};
+  document.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});
+  document.querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=false});
+  document.getElementById('pName').value='';
+  ['n0','n1','n2','n3'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=true});
+  document.getElementById('discoveryPanel').style.display='none';
+  document.getElementById('ticketGlow').classList.remove('active');
+  go(0);
+}
+
+/* ── CONCRETE BACKGROUND via Canvas ── */
+(function(){
+  function drawConcrete(){
+    var cv=document.getElementById('bgCanvas');
+    if(!cv) return;
+    var W=window.innerWidth, H=window.innerHeight;
+    cv.width=W; cv.height=H;
+    var ctx=cv.getContext('2d');
+
+    /* Base coat: very dark charcoal */
+    ctx.fillStyle='#111110';
+    ctx.fillRect(0,0,W,H);
+
+    /* Layer 1: large-scale tonal variation (macro surface relief) */
+    var grd=ctx.createRadialGradient(W*0.18,H*0.28,0,W*0.18,H*0.28,W*0.6);
+    grd.addColorStop(0,'rgba(255,255,255,0.04)');
+    grd.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd; ctx.fillRect(0,0,W,H);
+
+    var grd2=ctx.createRadialGradient(W*0.82,H*0.72,0,W*0.82,H*0.72,W*0.55);
+    grd2.addColorStop(0,'rgba(255,255,255,0.03)');
+    grd2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd2; ctx.fillRect(0,0,W,H);
+
+    /* Dark centre vignette */
+    var vig=ctx.createRadialGradient(W/2,H/2,H*0.1,W/2,H/2,W*0.75);
+    vig.addColorStop(0,'rgba(0,0,0,0)');
+    vig.addColorStop(1,'rgba(0,0,0,0.45)');
+    ctx.fillStyle=vig; ctx.fillRect(0,0,W,H);
+
+    /* Layer 2: pixel-level grain — simulate film grain / concrete micro-texture */
+    var id=ctx.getImageData(0,0,W,H);
+    var d=id.data;
+    /* LCG random for speed */
+    var seed=17239;
+    function rand(){seed=(seed*1664525+1013904223)&0xffffffff;return(seed>>>0)/4294967296}
+    for(var i=0;i<d.length;i+=4){
+      /* Coarse grain: each pixel gets ±noise */
+      var g=(rand()-0.5)*52;   /* ±26 range — chunky concrete grain */
+      var fine=(rand()-0.5)*18; /* finer secondary grain */
+      var n=g+fine;
+      d[i]  =Math.max(0,Math.min(255,d[i]+n));
+      d[i+1]=Math.max(0,Math.min(255,d[i+1]+n*0.97));
+      d[i+2]=Math.max(0,Math.min(255,d[i+2]+n*0.93));
+    }
+    ctx.putImageData(id,0,0);
+
+    /* Layer 3: a few long thin crack-like strokes */
+    ctx.save();
+    ctx.globalAlpha=0.07;
+    ctx.strokeStyle='rgba(255,255,255,0.5)';
+    var cracks=[
+      [[W*0.12,H*0.05],[W*0.38,H*0.22],[W*0.45,H*0.45]],
+      [[W*0.7,H*0.1],[W*0.85,H*0.35],[W*0.78,H*0.6]],
+      [[W*0.02,H*0.6],[W*0.25,H*0.75],[W*0.3,H*0.95]],
+      [[W*0.6,H*0.7],[W*0.8,H*0.82],[W*0.95,H*0.9]]
+    ];
+    cracks.forEach(function(pts){
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0],pts[0][1]);
+      for(var p=1;p<pts.length;p++) ctx.lineTo(pts[p][0],pts[p][1]);
+      ctx.lineWidth=1+rand()*1.5;
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    cv.style.opacity='1';
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',drawConcrete);
+  } else {
+    drawConcrete();
+  }
+  window.addEventListener('resize',function(){
+    clearTimeout(window._rcTimer);
+    window._rcTimer=setTimeout(drawConcrete,200);
+  });
+})();
+
+</script>
+</body>
+</html>
